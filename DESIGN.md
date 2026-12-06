@@ -24,6 +24,14 @@ colors:
   brick: "#9c3826"
   brick-wash: "#f8e6e1"
   focus-blue: "#1f63b5"
+  lifted-blue: "#2c5f8f"
+  lifted-blue-hover: "#3a74ab"
+  toast-paper: "#dce8f4"
+  brick-soft: "#f2a593"
+  brick-ink: "#2a100a"
+  brick-ink-deep: "#1a0d0a"
+  print-rule: "#bbb"
+  backdrop: "rgb(14 30 45 / .42)"
 typography:
   display:
     fontFamily: "Public Sans, system-ui, -apple-system, Segoe UI, sans-serif"
@@ -54,9 +62,39 @@ typography:
     fontSize: "12.5px"
     fontWeight: 600
     lineHeight: 1.4
+  headline-lg:
+    fontFamily: "Public Sans, system-ui, sans-serif"
+    fontSize: "36px"
+    fontWeight: 700
+  title-lg:
+    fontFamily: "Public Sans, system-ui, sans-serif"
+    fontSize: "20px"
+    fontWeight: 700
+  title-sm:
+    fontFamily: "Public Sans, system-ui, sans-serif"
+    fontSize: "18px"
+    fontWeight: 700
+  lead:
+    fontFamily: "Public Sans, system-ui, sans-serif"
+    fontSize: "17px"
+    fontWeight: 400
+  total:
+    fontFamily: "Public Sans, system-ui, sans-serif"
+    fontSize: "16px"
+    fontWeight: 700
+  small:
+    fontFamily: "Public Sans, system-ui, sans-serif"
+    fontSize: "14px"
+    fontWeight: 400
+  meta:
+    fontFamily: "Public Sans, system-ui, sans-serif"
+    fontSize: "13.5px"
+    fontWeight: 600
 rounded:
+  hairline: "2px"
   xs: "4px"
   md: "6px"
+  lg: "10px"
   pill: "99px"
 spacing:
   xs: "4px"
@@ -169,6 +207,12 @@ A restrained bank-blue on security-tint palette, with low-chroma status washes a
 - **Brick** on **Brick Wash**: real errors only. That means form errors, invalid fields, destructive buttons and error toasts.
 - **Focus Blue** (focus-blue): 2px focus outlines. In the top bar the outline turns white.
 
+### Fixed-value overrides
+- **Lifted Blue** (lifted-blue, lifted-blue-hover): dark-theme primary button fill and hover, lifted so it reads against the dark bar.
+- **Toast Paper** (toast-paper): dark-theme toast fill; error toasts use **Brick Soft** with **Brick Ink** text. **Brick Ink Deep** is the dark-theme danger-button label.
+- **Print Rule** (print-rule): stub and table borders in print, where shadows drop.
+- **Backdrop** (backdrop): the dim behind drawers and modals.
+
 ### Named Rules
 **The Brick Is Reserved Rule.** Brick red means something is wrong or destructive. It never marks "unpaid", "below Nisab" or "left to give". Those are calm states, shown in print blue, grey or pencil.
 
@@ -222,7 +266,7 @@ The system is flat paper. Panels, tables and person cards sit on the ground with
 
 ## Shapes
 
-Corners are slightly softened at 6px on buttons, inputs, panels, stubs and toasts. Tags and keyboard hints use 4px. Pills (99px) are reserved for the progress meter and removable chips. Drawers are square, since they are full-height sheets.
+Corners are slightly softened at 6px on buttons, inputs, panels, stubs and toasts. Tags and keyboard hints use 4px. Centred modals use 10px; the 3px nav underline caps at 2px. Pills (99px) are reserved for the progress meter and removable chips. Drawers are square, since they are full-height sheets.
 
 Lines carry the meaning. Solid hairlines separate rows. A strong rule closes a total. Dashed lines mean unfinished or detachable: the 2px dashed perforated edge on every stub, the 1.5px dashed outline of the blank New stub, the dashed outline of pencil tags, dashed empty states, and dashed borders on bulk-entry inputs still to be filled.
 
