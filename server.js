@@ -12,6 +12,14 @@ db.exec(`PRAGMA journal_mode = WAL;
 const KEY = /^(settings|year:\d{4})$/;
 const MAX_BODY = 5_000_000;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
+// Defence in depth: only our own scripts run, only the rate APIs are reachable, and no other site can frame the app.
+const SECURITY_HEADERS = {
+  'content-security-policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+    + "connect-src 'self' https://cdn.jsdelivr.net https://*.currency-api.pages.dev https://data-api.binance.vision https://api.frankfurter.dev; "
+    + "frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'no-referrer',
+};
 
 const send = (res, code, body) => {
   res.writeHead(code, { 'content-type': 'application/json' });
@@ -62,12 +70,14 @@ async function serveStatic(res, path) {
   if (!file.startsWith(ROOT + sep)) return send(res, 403, { error: 'forbidden' });
   try {
     const buf = await readFile(file);
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' });
+    // no-cache: the browser revalidates, so an updated app.js is picked up without a hard refresh.
+    res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'cache-control': 'no-cache' });
     res.end(buf);
   } catch { send(res, 404, { error: 'not found' }); }
 }
 
 http.createServer(async (req, res) => {
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.setHeader(k, v);
   // Reject foreign Host headers (DNS-rebinding protection for local financial data).
   if (!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(req.headers.host || '')) return send(res, 421, { error: 'bad host' });
   const path = new URL(req.url, 'http://x').pathname;

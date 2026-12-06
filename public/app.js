@@ -318,7 +318,7 @@ function openEntry(kind, id, memberId) {
   };
   showDrawer({
     title: `${id ? 'Edit' : 'Add'} ${KIND[kind].label.toLowerCase()}`,
-    sub: e.memberId ? memberName(y, e.memberId) : '',
+    sub: e.memberId ? esc(memberName(y, e.memberId)) : '',
     body: `<form id="entryForm" data-kind="${kind}" data-id="${id ?? ''}" novalidate>
       <input type="hidden" name="memberId" value="${esc(e.memberId ?? '')}">
       ${formError}
