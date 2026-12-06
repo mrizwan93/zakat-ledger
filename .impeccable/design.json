@@ -1,0 +1,578 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T20:09:53.362Z",
+  "title": "Design System: Zakat Ledger",
+  "extensions": {
+    "colorMeta": {
+      "bank-blue": {
+        "role": "primary",
+        "displayName": "Bank Blue",
+        "canonical": "#16324f",
+        "dark": "#d3e3f3",
+        "tonalRamp": [
+          "oklch(15% 0.021 251)",
+          "oklch(25% 0.031 251)",
+          "oklch(35% 0.042 251)",
+          "oklch(45% 0.052 251)",
+          "oklch(55% 0.063 251)",
+          "oklch(68% 0.049 251)",
+          "oklch(82% 0.034 251)",
+          "oklch(95% 0.021 251)"
+        ]
+      },
+      "bank-blue-light": {
+        "role": "primary",
+        "displayName": "Light Bank Blue",
+        "canonical": "#23507a",
+        "dark": "#93bde9",
+        "tonalRamp": [
+          "oklch(15% 0.029 249)",
+          "oklch(25% 0.043 249)",
+          "oklch(35% 0.057 249)",
+          "oklch(45% 0.072 249)",
+          "oklch(55% 0.086 249)",
+          "oklch(68% 0.067 249)",
+          "oklch(82% 0.047 249)",
+          "oklch(95% 0.029 249)"
+        ]
+      },
+      "on-blue": {
+        "role": "neutral",
+        "displayName": "On Blue",
+        "canonical": "#ffffff",
+        "dark": "#eef4fa",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(25% 0.000 90)",
+          "oklch(35% 0.000 90)",
+          "oklch(45% 0.000 90)",
+          "oklch(55% 0.000 90)",
+          "oklch(68% 0.000 90)",
+          "oklch(82% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "on-blue-soft": {
+        "role": "neutral",
+        "displayName": "On Blue Soft",
+        "canonical": "#c9d8e6",
+        "dark": "#a9bfd4",
+        "tonalRamp": [
+          "oklch(15% 0.008 246)",
+          "oklch(25% 0.013 246)",
+          "oklch(35% 0.017 246)",
+          "oklch(45% 0.021 246)",
+          "oklch(55% 0.025 246)",
+          "oklch(68% 0.020 246)",
+          "oklch(82% 0.014 246)",
+          "oklch(95% 0.008 246)"
+        ]
+      },
+      "security-tint": {
+        "role": "neutral",
+        "displayName": "Security Tint",
+        "canonical": "#eef3ee",
+        "dark": "#0e1714",
+        "tonalRamp": [
+          "oklch(15% 0.003 146)",
+          "oklch(25% 0.004 146)",
+          "oklch(35% 0.006 146)",
+          "oklch(45% 0.007 146)",
+          "oklch(55% 0.008 146)",
+          "oklch(68% 0.007 146)",
+          "oklch(82% 0.005 146)",
+          "oklch(95% 0.003 146)"
+        ]
+      },
+      "stub-white": {
+        "role": "neutral",
+        "displayName": "Stub White",
+        "canonical": "#ffffff",
+        "dark": "#15211d",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(25% 0.000 90)",
+          "oklch(35% 0.000 90)",
+          "oklch(45% 0.000 90)",
+          "oklch(55% 0.000 90)",
+          "oklch(68% 0.000 90)",
+          "oklch(82% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "paper-wash": {
+        "role": "neutral",
+        "displayName": "Paper Wash",
+        "canonical": "#f6f9f6",
+        "dark": "#1a2824",
+        "tonalRamp": [
+          "oklch(15% 0.002 146)",
+          "oklch(25% 0.003 146)",
+          "oklch(35% 0.003 146)",
+          "oklch(45% 0.004 146)",
+          "oklch(55% 0.005 146)",
+          "oklch(68% 0.004 146)",
+          "oklch(82% 0.003 146)",
+          "oklch(95% 0.002 146)"
+        ]
+      },
+      "tint-wash": {
+        "role": "neutral",
+        "displayName": "Tint Wash",
+        "canonical": "#e2ebe4",
+        "dark": "#1f2f2a",
+        "tonalRamp": [
+          "oklch(15% 0.004 153)",
+          "oklch(25% 0.007 153)",
+          "oklch(35% 0.009 153)",
+          "oklch(45% 0.011 153)",
+          "oklch(55% 0.013 153)",
+          "oklch(68% 0.010 153)",
+          "oklch(82% 0.007 153)",
+          "oklch(95% 0.004 153)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1d2a33",
+        "dark": "#e3ebe7",
+        "tonalRamp": [
+          "oklch(15% 0.008 239)",
+          "oklch(25% 0.012 239)",
+          "oklch(35% 0.016 239)",
+          "oklch(45% 0.020 239)",
+          "oklch(55% 0.024 239)",
+          "oklch(68% 0.019 239)",
+          "oklch(82% 0.013 239)",
+          "oklch(95% 0.008 239)"
+        ]
+      },
+      "stub-grey": {
+        "role": "neutral",
+        "displayName": "Stub Grey",
+        "canonical": "#56655f",
+        "dark": "#a3b3ac",
+        "tonalRamp": [
+          "oklch(15% 0.007 169)",
+          "oklch(25% 0.010 169)",
+          "oklch(35% 0.014 169)",
+          "oklch(45% 0.017 169)",
+          "oklch(55% 0.021 169)",
+          "oklch(68% 0.016 169)",
+          "oklch(82% 0.011 169)",
+          "oklch(95% 0.007 169)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#d4ded7",
+        "dark": "#26362f",
+        "tonalRamp": [
+          "oklch(15% 0.005 156)",
+          "oklch(25% 0.007 156)",
+          "oklch(35% 0.010 156)",
+          "oklch(45% 0.012 156)",
+          "oklch(55% 0.014 156)",
+          "oklch(68% 0.011 156)",
+          "oklch(82% 0.008 156)",
+          "oklch(95% 0.005 156)"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Strong Rule",
+        "canonical": "#b9c7bf",
+        "dark": "#33473f",
+        "tonalRamp": [
+          "oklch(15% 0.006 161)",
+          "oklch(25% 0.009 161)",
+          "oklch(35% 0.013 161)",
+          "oklch(45% 0.016 161)",
+          "oklch(55% 0.019 161)",
+          "oklch(68% 0.015 161)",
+          "oklch(82% 0.010 161)",
+          "oklch(95% 0.006 161)"
+        ]
+      },
+      "field-border": {
+        "role": "neutral",
+        "displayName": "Field Border",
+        "canonical": "#84958d",
+        "dark": "#5f746b",
+        "tonalRamp": [
+          "oklch(15% 0.008 166)",
+          "oklch(25% 0.011 166)",
+          "oklch(35% 0.015 166)",
+          "oklch(45% 0.019 166)",
+          "oklch(55% 0.023 166)",
+          "oklch(68% 0.018 166)",
+          "oklch(82% 0.013 166)",
+          "oklch(95% 0.008 166)"
+        ]
+      },
+      "perforation": {
+        "role": "neutral",
+        "displayName": "Perforation",
+        "canonical": "#9fb0a7",
+        "dark": "#4c6158",
+        "tonalRamp": [
+          "oklch(15% 0.008 163)",
+          "oklch(25% 0.011 163)",
+          "oklch(35% 0.015 163)",
+          "oklch(45% 0.019 163)",
+          "oklch(55% 0.023 163)",
+          "oklch(68% 0.018 163)",
+          "oklch(82% 0.013 163)",
+          "oklch(95% 0.008 163)"
+        ]
+      },
+      "pencil": {
+        "role": "neutral",
+        "displayName": "Pencil",
+        "canonical": "#5f6b66",
+        "dark": "#9eaca6",
+        "tonalRamp": [
+          "oklch(15% 0.006 169)",
+          "oklch(25% 0.008 169)",
+          "oklch(35% 0.011 169)",
+          "oklch(45% 0.014 169)",
+          "oklch(55% 0.017 169)",
+          "oklch(68% 0.013 169)",
+          "oklch(82% 0.009 169)",
+          "oklch(95% 0.006 169)"
+        ]
+      },
+      "pencil-wash": {
+        "role": "neutral",
+        "displayName": "Pencil Wash",
+        "canonical": "#eef1ef",
+        "dark": "#1f2b27",
+        "tonalRamp": [
+          "oklch(15% 0.001 157)",
+          "oklch(25% 0.002 157)",
+          "oklch(35% 0.003 157)",
+          "oklch(45% 0.003 157)",
+          "oklch(55% 0.004 157)",
+          "oklch(68% 0.003 157)",
+          "oklch(82% 0.002 157)",
+          "oklch(95% 0.001 157)"
+        ]
+      },
+      "settled-green": {
+        "role": "status",
+        "displayName": "Settled Green",
+        "canonical": "#24614a",
+        "dark": "#8fd0b0",
+        "tonalRamp": [
+          "oklch(15% 0.025 165)",
+          "oklch(25% 0.037 165)",
+          "oklch(35% 0.049 165)",
+          "oklch(45% 0.062 165)",
+          "oklch(55% 0.074 165)",
+          "oklch(68% 0.058 165)",
+          "oklch(82% 0.041 165)",
+          "oklch(95% 0.025 165)"
+        ]
+      },
+      "settled-wash": {
+        "role": "status",
+        "displayName": "Settled Wash",
+        "canonical": "#e1efe7",
+        "dark": "#173229",
+        "tonalRamp": [
+          "oklch(15% 0.006 161)",
+          "oklch(25% 0.009 161)",
+          "oklch(35% 0.012 161)",
+          "oklch(45% 0.015 161)",
+          "oklch(55% 0.018 161)",
+          "oklch(68% 0.014 161)",
+          "oklch(82% 0.010 161)",
+          "oklch(95% 0.006 161)"
+        ]
+      },
+      "caution-ochre": {
+        "role": "status",
+        "displayName": "Caution Ochre",
+        "canonical": "#7a5a10",
+        "dark": "#e6c46e",
+        "tonalRamp": [
+          "oklch(15% 0.031 83)",
+          "oklch(25% 0.047 83)",
+          "oklch(35% 0.063 83)",
+          "oklch(45% 0.079 83)",
+          "oklch(55% 0.094 83)",
+          "oklch(68% 0.074 83)",
+          "oklch(82% 0.052 83)",
+          "oklch(95% 0.031 83)"
+        ]
+      },
+      "brick": {
+        "role": "status",
+        "displayName": "Brick",
+        "canonical": "#9c3826",
+        "dark": "#f2a593",
+        "tonalRamp": [
+          "oklch(15% 0.040 32)",
+          "oklch(25% 0.060 32)",
+          "oklch(35% 0.080 32)",
+          "oklch(45% 0.100 32)",
+          "oklch(55% 0.120 32)",
+          "oklch(68% 0.094 32)",
+          "oklch(82% 0.066 32)",
+          "oklch(95% 0.040 32)"
+        ]
+      },
+      "brick-wash": {
+        "role": "status",
+        "displayName": "Brick Wash",
+        "canonical": "#f8e6e1",
+        "dark": "#3a1f19",
+        "tonalRamp": [
+          "oklch(15% 0.007 36)",
+          "oklch(25% 0.010 36)",
+          "oklch(35% 0.014 36)",
+          "oklch(45% 0.017 36)",
+          "oklch(55% 0.021 36)",
+          "oklch(68% 0.016 36)",
+          "oklch(82% 0.011 36)",
+          "oklch(95% 0.007 36)"
+        ]
+      },
+      "focus-blue": {
+        "role": "status",
+        "displayName": "Focus Blue",
+        "canonical": "#1f63b5",
+        "dark": "#79b0f2",
+        "tonalRamp": [
+          "oklch(15% 0.040 256)",
+          "oklch(25% 0.060 256)",
+          "oklch(35% 0.080 256)",
+          "oklch(45% 0.100 256)",
+          "oklch(55% 0.120 256)",
+          "oklch(68% 0.094 256)",
+          "oklch(82% 0.066 256)",
+          "oklch(95% 0.040 256)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The left-to-give figure only; one per screen."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles (36px on first-run and error states)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section heads, drawer titles, person cards (18-20px)."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text and inputs; tabular numerals throughout."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Table header cells, stub serials, tags."
+      }
+    },
+    "shadows": [
+      {
+        "name": "stub-lift",
+        "value": "0 1px 2px rgb(22 50 79 / .06), 0 4px 14px rgb(22 50 79 / .07)",
+        "dark": "0 1px 2px rgb(0 0 0 / .3), 0 6px 18px rgb(0 0 0 / .25)",
+        "purpose": "Stubs and toasts only; panels use a border."
+      },
+      {
+        "name": "dialog",
+        "value": "0 24px 60px rgb(10 25 40 / .3)",
+        "purpose": "Drawers and modals over a rgb(14 30 45 / .42) backdrop."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-settle",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Stub open/settle, drawers, toasts, meter width."
+      },
+      {
+        "name": "state",
+        "value": "150ms ease-out",
+        "purpose": "Button background, border and shadow changes."
+      },
+      {
+        "name": "stub-in",
+        "value": "320ms ease-settle; opacity 0 to 1, translateY(-6px) to 0",
+        "purpose": "Blank stub opening in place as the payment form."
+      },
+      {
+        "name": "stub-settle",
+        "value": "320ms ease-settle; translateY(-8px) to 0, shadow none to stub-lift",
+        "purpose": "Saved stub dropping into the stack."
+      },
+      {
+        "name": "meter",
+        "value": "width 500ms ease-settle",
+        "purpose": "Progress meter moves from its old width after a save."
+      },
+      {
+        "name": "drawer-in",
+        "value": "280ms ease-settle; translateX(24px) to 0",
+        "purpose": "Side drawers."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "single-column",
+        "value": "1100px"
+      },
+      {
+        "name": "mobile",
+        "value": "760px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action per context, e.g. Record payment, Save.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Save payment</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:7px 14px;border-radius:var(--radius,6px);border:1px solid var(--bar,#16324f);font:600 14px/1.2 var(--font,\"Public Sans\",system-ui,sans-serif);cursor:pointer;transition:background-color .15s ease-out,border-color .15s ease-out}.ds-btn-primary{background:var(--bar,#16324f);color:var(--on-print,#fff)}.ds-btn-primary:hover{background:var(--bar-2,#23507a);border-color:var(--bar-2,#23507a)}.ds-btn:focus-visible{outline:2px solid var(--focus,#1f63b5);outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Default button: white paper, strong-rule border, blue print.",
+      "html": "<button class=\"ds-btn2\">Enter balances</button>",
+      "css": ".ds-btn2{display:inline-flex;align-items:center;min-height:38px;padding:7px 14px;border-radius:var(--radius,6px);border:1px solid var(--line-2,#b9c7bf);background:var(--surface,#fff);color:var(--print,#16324f);font:600 14px/1.2 var(--font,\"Public Sans\",system-ui,sans-serif);cursor:pointer;transition:background-color .15s ease-out,border-color .15s ease-out}.ds-btn2:hover{border-color:var(--print-2,#23507a);background:var(--surface-2,#f6f9f6)}.ds-btn2:focus-visible{outline:2px solid var(--focus,#1f63b5);outline-offset:2px}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Confirms a destructive action only.",
+      "html": "<button class=\"ds-btn-danger\">Delete payment</button>",
+      "css": ".ds-btn-danger{min-height:38px;padding:7px 14px;border-radius:var(--radius,6px);border:1px solid var(--danger,#9c3826);background:var(--danger,#9c3826);color:#fff;font:600 14px/1.2 var(--font,\"Public Sans\",system-ui,sans-serif);cursor:pointer}.ds-btn-danger:focus-visible{outline:2px solid var(--focus,#1f63b5);outline-offset:2px}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled input with field-border stroke and tabular figures.",
+      "html": "<label class=\"ds-field\">Amount<input class=\"ds-input\" inputmode=\"decimal\" placeholder=\"0.00\"></label>",
+      "css": ".ds-field{display:grid;gap:5px;font:600 13.5px/1.4 var(--font,\"Public Sans\",system-ui,sans-serif);color:var(--text,#1d2a33)}.ds-input{font:400 15px/1.3 var(--font,\"Public Sans\",system-ui,sans-serif);font-variant-numeric:tabular-nums;color:var(--text,#1d2a33);background:var(--surface,#fff);border:1px solid var(--field-border,#84958d);border-radius:var(--radius,6px);padding:9px 11px;min-height:40px}.ds-input::placeholder{color:var(--pencil,#5f6b66)}.ds-input:hover{border-color:var(--perf,#9fb0a7)}.ds-input:focus-visible{outline:2px solid var(--focus,#1f63b5);outline-offset:0;border-color:var(--focus,#1f63b5)}"
+    },
+    {
+      "name": "Top Bar",
+      "kind": "nav",
+      "refersTo": "topbar",
+      "description": "Sticky bank-blue bar; current page underlined in white.",
+      "html": "<nav class=\"ds-bar\"><b class=\"ds-brand\">Zakat Ledger</b><a class=\"ds-nav\" aria-current=\"page\" href=\"#\">This year</a><a class=\"ds-nav\" href=\"#\">Family &amp; wealth</a><a class=\"ds-nav\" href=\"#\">Past years</a></nav>",
+      "css": ".ds-bar{display:flex;align-items:center;gap:4px;min-height:64px;padding:0 32px;background:var(--bar,#16324f);font-family:var(--font,\"Public Sans\",system-ui,sans-serif)}.ds-brand{color:var(--on-print,#fff);font:700 18px/1 inherit;margin-right:24px}.ds-nav{position:relative;color:var(--on-print-2,#c9d8e6);font:600 15px/1 inherit;padding:24px 12px 22px;text-decoration:none}.ds-nav:hover,.ds-nav[aria-current=page]{color:var(--on-print,#fff)}.ds-nav[aria-current=page]::after{content:\"\";position:absolute;left:12px;right:12px;bottom:0;height:3px;background:var(--on-print,#fff);border-radius:2px 2px 0 0}.ds-nav:focus-visible{outline:2px solid #fff;outline-offset:2px}"
+    },
+    {
+      "name": "Tags",
+      "kind": "chip",
+      "refersTo": "tag-pencil",
+      "description": "Status labels: settled green, and pencil with a dashed outline for provisional states.",
+      "html": "<span class=\"ds-tag ds-tag-ok\">Above Nisab</span> <span class=\"ds-tag ds-tag-pencil\">Provisional</span>",
+      "css": ".ds-tag{display:inline-flex;padding:2px 8px;border-radius:4px;font:600 12.5px/1.4 var(--font,\"Public Sans\",system-ui,sans-serif)}.ds-tag-ok{background:var(--ok-bg,#e1efe7);color:var(--ok,#24614a)}.ds-tag-pencil{background:var(--pencil-bg,#eef1ef);color:var(--pencil,#5f6b66);border:1px dashed var(--perf,#9fb0a7)}"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Flat white container with a hairline rule; no shadow.",
+      "html": "<section class=\"ds-panel\"><h3 class=\"ds-panel-h\">Needs attention</h3><p class=\"ds-panel-b\">Enter balances: 3 of 4 accounts done</p></section>",
+      "css": ".ds-panel{background:var(--surface,#fff);border:1px solid var(--line-2,#b9c7bf);border-radius:var(--radius,6px);font-family:var(--font,\"Public Sans\",system-ui,sans-serif)}.ds-panel-h{margin:0;font-size:15px;color:var(--print,#16324f);padding:12px 16px;border-bottom:1px solid var(--line,#d4ded7)}.ds-panel-b{margin:0;padding:12px 16px;font-weight:650;color:var(--text,#1d2a33)}"
+    },
+    {
+      "name": "Stub",
+      "kind": "custom",
+      "refersTo": "stub",
+      "description": "The counterfoil: serial, payee, meta and a Before / Given / After ledger behind a perforated dashed edge.",
+      "html": "<article class=\"ds-stub\"><div><p class=\"ds-no\">No. 2026·002</p><p class=\"ds-to\">Local food bank</p><p class=\"ds-meta\">3 Mar 2026 · Charity · Bank transfer</p></div><dl class=\"ds-bal\"><div><dt>Before</dt><dd>£1,000.00</dd></div><div><dt>Given</dt><dd>£250.00</dd></div><div class=\"ds-after\"><dt>After</dt><dd>£750.00</dd></div></dl></article>",
+      "css": ".ds-stub{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 16px;max-width:380px;background:var(--surface,#fff);border-radius:var(--radius,6px);box-shadow:var(--shadow,0 1px 2px rgb(22 50 79/.06),0 4px 14px rgb(22 50 79/.07));border-left:2px dashed var(--perf,#9fb0a7);padding:14px 16px 14px 18px;font:15px/1.5 var(--font,\"Public Sans\",system-ui,sans-serif);font-variant-numeric:tabular-nums}.ds-stub p{margin:0}.ds-no{font-size:12.5px;font-weight:600;color:var(--muted,#56655f)}.ds-to{font-weight:650;color:var(--print,#16324f)}.ds-meta{font-size:13px;color:var(--muted,#56655f)}.ds-bal{margin:0;display:grid;gap:2px;min-width:128px;padding-left:14px;border-left:1px solid var(--line,#d4ded7);font-size:13.5px}.ds-bal div{display:flex;justify-content:space-between;gap:12px}.ds-bal dt{color:var(--muted,#56655f)}.ds-bal dd{margin:0;font-weight:600}.ds-after{margin-top:3px;padding-top:4px;border-top:1px solid var(--line,#d4ded7)}.ds-after dd{color:var(--print,#16324f);font-weight:750}"
+    },
+    {
+      "name": "Sum Line and Meter",
+      "kind": "custom",
+      "description": "Display figure explained by one line of arithmetic and a slim pill meter.",
+      "html": "<div class=\"ds-sum\"><p class=\"ds-fig\">£750.00 <span>left to give</span></p><p class=\"ds-line\"><b>£900.00</b> this year <i>+</i> <b>£100.00</b> carried in <i>−</i> <b>£250.00</b> given</p><div class=\"ds-meter\"><span style=\"width:25%\"></span></div></div>",
+      "css": ".ds-sum{font-family:var(--font,\"Public Sans\",system-ui,sans-serif);font-variant-numeric:tabular-nums;display:grid;gap:10px}.ds-sum p{margin:0}.ds-fig{font-size:56px;font-weight:750;letter-spacing:-.03em;line-height:1;color:var(--print,#16324f)}.ds-fig span{font-size:20px;font-weight:600;letter-spacing:0;color:var(--muted,#56655f)}.ds-line{font-size:15.5px;color:var(--muted,#56655f)}.ds-line b{color:var(--text,#1d2a33);font-weight:650}.ds-line i{font-style:normal;font-weight:600}.ds-meter{height:8px;border-radius:99px;background:var(--tint,#e2ebe4);overflow:hidden;max-width:520px}.ds-meter span{display:block;height:100%;background:var(--print,#16324f);border-radius:inherit;transition:width .5s cubic-bezier(.16,1,.3,1)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Counterfoil",
+    "overview": "The app is a cheque book's stub stack. Every payment is a counterfoil that states the balance brought forward, the amount given and the balance carried forward, so the year reads as a column of stubs drawn down to nothing left. The page itself is security-tint paper: a very pale green-grey ground, bank-blue print for the top bar, headings and key figures, and white stubs with a dashed, perforated left edge.\n\nIt is an operating tool for one person at a desktop. Density is moderate and calm: one large figure (left to give), one sentence of arithmetic beneath it, a slim progress meter, then tables and the stub stack. Nothing is decorative. Colour carries status only, and brick red appears only for real errors. The tone is calm progress, not alarm.\n\nWhat it refuses: the admin-panel default of a sidebar of data types, a row of KPI tiles and one wide table. There are no textures, patterns, gradients or ornament, and no hue beyond the blue print, the status washes and the reserved brick.",
+    "keyCharacteristics": [
+      "One workhorse sans (Public Sans, self-hosted variable) with tabular figures everywhere.",
+      "Bank-blue print on a pale security-tint ground; white paper surfaces.",
+      "The stub: a white counterfoil with a 2px dashed perforated left edge and a Before / Given / After ledger column.",
+      "One sum line that shows how the headline figure was reached.",
+      "Pencil grey for anything provisional or not yet entered.",
+      "Flat surfaces; the only soft shadow belongs to stubs and floating feedback."
+    ],
+    "rules": [
+      {
+        "name": "The Brick Is Reserved Rule",
+        "body": "Brick red means something is wrong or destructive. It never marks \"unpaid\", \"below Nisab\" or \"left to give\". Those are calm states, shown in print blue, grey or pencil.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Print Rule",
+        "body": "Bank blue is the only hue that carries emphasis. The green and ochre washes are status labels, never decoration, and no new hue joins without a status to carry.",
+        "section": "colors"
+      },
+      {
+        "name": "The Pencil Rule",
+        "body": "Anything provisional (an unentered account, a partial member, a hero figure that rests on missing balances) is written in pencil grey and labelled (\"Provisional\", \"Above Nisab so far\"). It never borrows the final colours.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Every figure is set in tabular numerals, and money columns are right-aligned. A number that wobbles out of its column is a bug.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Figure Rule",
+        "body": "Display scale belongs to one number per screen: what is left to give. Other figures top out at 16–20px bold.",
+        "section": "typography"
+      },
+      {
+        "name": "The Only-Stubs-Lift Rule",
+        "body": "A resting surface gets a shadow only if it is a stub. Panels use a border. A new card type does not earn a shadow.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Dash Means Open Rule",
+        "body": "A dashed edge marks something perforated, blank or not yet entered. Finished data uses solid lines.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do record every payment as a stub with a serial and a Before / Given / After ledger column, so the draw-down is legible without a chart.",
+      "Do explain the headline figure with a single sum line of linked terms, with operators in stub grey.",
+      "Do mark incomplete data in pencil (#5f6b66) with an explicit label such as \"Provisional\" or \"Above Nisab so far\".",
+      "Do use the field-border token (#84958d light, #5f746b dark) for input strokes, and keep the paler rules for dividers.",
+      "Do set every figure in tabular numerals and right-align money columns.",
+      "Do keep motion to short ease-out settles (150–500ms) that show a change in the ledger, and honour reduced motion.",
+      "Do give every icon-only control an accessible name, including the collapsed mobile top-bar links."
+    ],
+    "donts": [
+      "Don't use brick red for anything except real errors and destructive actions.",
+      "Don't add KPI tiles, a sidebar of data types, or extra summary cards. The display figure, sum line and meter are the whole summary.",
+      "Don't add textures, patterns, gradients, ornament or any hue beyond the blue print, the status washes and the brick.",
+      "Don't give panels or tables a shadow; only stubs (and floating toasts and dialogs) lift.",
+      "Don't dim action icons until hover; row and stub actions show at full strength.",
+      "Don't use a dashed edge on finished data. Dashes mean perforated, blank or not yet entered.",
+      "Don't introduce a second typeface or a display face. Public Sans weight steps carry the hierarchy."
+    ]
+  }
+}
