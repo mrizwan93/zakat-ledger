@@ -319,6 +319,7 @@ One line of arithmetic under the display figure: "£X this year + £Y carried fr
 - **Mark:** two counterfoil stubs, the front one with a notched (perforated) left edge and three balance lines getting shorter, i.e. the year drawn down. One colour, drawn in `currentColor` with masked cut-outs, so it sits on any ground.
 - **Source:** `<symbol id="logo">` in `public/index.html`, used via `<svg class="logo"><use href="#logo"/></svg>`. 28px in the top bar (white on bank blue), 56px in bank-blue print on the first-run screen.
 - **Favicon:** `public/favicon.svg`, the same mark in white on a bank-blue #16324f tile with 7/32 corner radius.
+- **First-run page:** single centered column, max 880px. Hero (mark, 36px headline, 17px lead, primary CTA "Start your first year"); "How it works" as three numbered white stub cards (26px bank-blue number pill); "What you can rely on" as four quiet facts on surface-2. No new tokens — the page reuses print/line/shadow/radius. CTA stays the only button; the page informs, it does not sign up.
 - **Wordmark:** the mark, a 9px gap, then "Zakat Ledger" in Public Sans 700. No other lockups, no tagline, no religious motifs.
 
 ## Do's and Don'ts

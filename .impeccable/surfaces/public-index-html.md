@@ -13,7 +13,7 @@ Audience/job: the owner alone, often straight after making a transfer: record it
 
 Content: real family data at runtime; mocks and docs use synthetic data only. Constraints: no npm dependencies, plain ES modules, calc.js rules untouched, all 38 findings in `.impeccable/critique/2026-12-02T15-29-49Z__public-index-html.md` resolved. Tone: calm progress ("left to give", "carried to 2027"); red only for real errors.
 
-Navigation (user-confirmed): top bar with This year / Family & wealth / Past years; Settings as a small link beside the year picker; Record payment always at the far right; key P opens it.
+Navigation (user-confirmed): top bar with This year / Family & wealth / Past years; Settings as a small link beside the year picker; Record payment always at the far right; key P opens it. First run shows the onboarding page (hero + How it works steps + What you can rely on facts + single CTA) instead of the shell; see DESIGN.md "First-run page".
 
 Unresolved: final face choice within the system sans register; dark-theme values; Past years presentation.
 

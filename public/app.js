@@ -1034,12 +1034,40 @@ function settingsView(y) {
 const VIEWS = { year: yearView, family: familyView, past: pastView, settings: settingsView };
 
 // ---------- other screens ----------
-const onboarding = () => `<main class="center-state" id="main" tabindex="-1">
+const onboarding = () => `<main class="onboarding" id="main" tabindex="-1">
+  <header class="ob-hero">
     <svg class="logo logo-lg" aria-hidden="true"><use href="#logo"/></svg>
     <h1>Zakat Ledger</h1>
-    <p>Keep each family member’s wealth, check Nisab for each person, and give from one family pool, year after year.</p>
+    <p class="lead">A private ledger for family Zakat. Each person is assessed on their own wealth and Nisab — and the family gives from one shared pool, year after year.</p>
     <button class="btn primary lg" data-action="newYear">Start your first year</button>
-    <p class="hint">Your data stays on this computer.</p></main>`;
+    <p class="hint">Takes a minute: a year, a currency, a Nisab standard. You can change everything later.</p>
+  </header>
+
+  <section class="ob-steps" aria-labelledby="obStepsTitle">
+    <h2 id="obStepsTitle">How it works</h2>
+    <ol>
+      <li><span class="ob-num" aria-hidden="true">1</span>
+        <h3>Start the year</h3>
+        <p>Choose the year, the currency to report in, and the Nisab standard — gold or silver, valued at market price on a date you pick.</p></li>
+      <li><span class="ob-num" aria-hidden="true">2</span>
+        <h3>Record each person’s wealth</h3>
+        <p>Bank accounts, cash, investments and gold, in any currency, minus debts. Every person is checked against Nisab on their own — one person’s shortfall never cancels another’s dues.</p></li>
+      <li><span class="ob-num" aria-hidden="true">3</span>
+        <h3>Give from one pool</h3>
+        <p>What everyone owes adds into one family amount. Log each payment as you make it and watch what’s left fall; anything unpaid carries into next year.</p></li>
+    </ol>
+  </section>
+
+  <section class="ob-facts" aria-labelledby="obFactsTitle">
+    <h2 id="obFactsTitle">What you can rely on</h2>
+    <ul>
+      <li><h3>Every figure is traceable</h3><p>Any amount owed can be traced back to the entries, rates and Nisab behind it.</p></li>
+      <li><h3>Any currency</h3><p>Market exchange and gold rates are fetched for the entry’s date and saved with it, so history never shifts.</p></li>
+      <li><h3>Year after year</h3><p>Members and accounts carry over; unpaid Zakat carries forward. Past years stay readable, exportable to CSV and printable.</p></li>
+      <li><h3>Private by construction</h3><p>Everything stays on this computer — no accounts, no cloud, no sync. The only outbound traffic is anonymous rate lookups.</p></li>
+    </ul>
+  </section>
+</main>`;
 const loadErrorView = e => `<main class="center-state" id="main" tabindex="-1">
     <h1>Can’t reach your ledger</h1>
     <p>The app couldn’t load your data from the local server. Check it’s running (<code>npm start</code> in the app folder), then try again.</p>
