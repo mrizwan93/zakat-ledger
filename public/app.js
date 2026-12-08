@@ -612,6 +612,7 @@ function openNewYear() {
   const ys = years(), { calendar, year: next } = nextYearSpec();
   const prevBase = ys.length ? docs[`year:${ys.at(-1)}`].data.baseCurrency : settings().defaultBaseCurrency;
   const startDefault = calendar === 'hijri' ? muharramFirstIso(next) : `${next}-01-01`;
+  const lastSame = [...yearDocsByStart()].reverse().find(d => d.calendar === calendar);
   showModal({
     title: 'Start a new Zakat year',
     body: `<form id="newYearForm" novalidate>
