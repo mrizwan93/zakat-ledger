@@ -59,3 +59,17 @@ test('gold purity and stale-rate detection', () => {
   const y = year(2025, { baseCurrency: 'INR', banks: [money('a', 1)] });
   assert.equal(staleEntries(y).length, 2); // bank entry + nisab still in GBP
 });
+
+test('years chain by start date, so a Hijri year after a Gregorian year carries over correctly', () => {
+  // Numeric sort would order 1448 before 2025 and break the chain; start dates must win.
+  const g = year(2025, { startDate: '2025-01-01', endDate: '2025-12-31', banks: [money('a', 10000)] }); // remaining 250
+  const h = year(1448, {
+    calendar: 'hijri', startDate: '2026-06-17', endDate: '2027-06-05',
+    nisab: { threshold: 5000, fxBase: 'GBP' }, members: [m('a')],
+  });
+  const s = allSummaries([h, g]); // passed out of order on purpose
+  close(s.get(2025).remaining, 250);
+  close(s.get(1448).carryIn, 250); // chains from the Gregorian year before it
+  const back = allSummaries([g, h]);
+  close(back.get(1448).carryIn, 250);
+});

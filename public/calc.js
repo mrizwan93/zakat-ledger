@@ -46,12 +46,15 @@ function yearSummary(y, carryIn) {
 }
 
 // Chains carry-over across all tracked years. Returns Map(year -> summary).
+// Years are ordered by their start date (Hijri and Gregorian year numbers are not
+// comparable), so carry-over follows the actual year windows.
 // carryIn = previous tracked year's closing balance (converted when base currencies differ),
 // else the manual opening carry-over for the first tracked year. NaN = conversion rate missing.
+const sortKey = y => y.startDate ?? `${y.year}-01-01`;
 export function allSummaries(yearDocs) {
   const out = new Map();
   let prev = null;
-  for (const y of [...yearDocs].sort((a, b) => a.year - b.year)) {
+  for (const y of [...yearDocs].sort((a, b) => sortKey(a).localeCompare(sortKey(b)) || a.year - b.year)) {
     let carryIn;
     if (!prev) carryIn = Number(y.openingCarryOver?.baseAmount) || 0;
     else if (prev.doc.baseCurrency === y.baseCurrency) carryIn = prev.sum.remaining;

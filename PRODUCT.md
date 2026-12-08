@@ -21,7 +21,7 @@ A private, local ledger built around how this family actually handles Zakat: eac
 ## Operating Context
 
 - Single user at a desktop browser, at `http://127.0.0.1:3000` on their own machine.
-- Yearly setup: create the year, choose base currency and Nisab standard, enter or import members' balances.
+- Yearly setup: create the year, choose its calendar (Gregorian or Hijri), base currency and Nisab standard, enter or import members' balances.
 - Through the year: log each payment (recipient, category, method, amount, currency) as it is made, then check the remaining balance.
 - The family's existing spreadsheet (`Zakat.xlsx`) is the source the app replaced; its years are already imported into `zakat.db`.
 - Outputs: CSV export and a printable summary.
@@ -31,18 +31,19 @@ A private, local ledger built around how this family actually handles Zakat: eac
 Fixed rules (confirmed by the owner; never change these):
 - **Nisab is checked per person.** A member below Nisab owes nothing, and their wealth or debts never offset another member's.
 - **One shared payment pool.** All members' Zakat adds into one family amount payable; payments draw it down; any unpaid balance carries into the next year.
-- **Gregorian years.** The Zakat year is tied to a calendar date the owner chooses, not the Hijri year.
+- **Years follow a calendar the owner chooses: Gregorian (Jan–Dec) or Hijri.** Each year records its own window (`startDate`/`endDate`). Hijri years default to 1 Muharram, computed with the tabular Islamic calendar, and the start date is editable at creation because local moon sighting can differ by a day or two. Years order and chain carry-over by their start dates, never by their year numbers (a Hijri year runs ~354 days and drifts ~11 days earlier each Gregorian year). The owner's preference for new years is a setting; each year can differ.
 - **Local data only.** Everything lives in `zakat.db` (SQLite) on this computer. No cloud, no accounts, no sync.
 
 Current capabilities:
 - Zakat rate 2.5% on net zakatable wealth (gross assets minus the member's share of deductions, floored at zero).
+- Gregorian or Hijri years: Hijri years prefill 1 Muharram (tabular calendar, no dependency) with an editable start date for moon sighting; payments are checked against the year's window; year labels show "AH" and the Gregorian window.
 - Nisab standard per year: gold (87.48 g or 85 g) or silver (612.36 g or 595 g), valued on a chosen date.
 - Asset kinds: banks, cash, investments (with a zakatable percentage), gold (by karat and weight).
 - Deductions can be split equally across several members.
 - Any entry currency, converted to the year's base currency; the rate is saved with each entry. Rates are market (free fawazahmed0 currency-api, with ECB/Frankfurter and Binance PAXG fallbacks covering earlier dates) or entered manually when a date has no data.
 - Members can be made inactive. History across years, CSV export, print summary.
 
-Technical constraints: plain HTML/CSS/JS ES modules served by `server.js`, Node 22.13+ built-in `node:sqlite`, no npm dependencies. Calculation engine in `public/calc.js` with tests in `calc.test.js`.
+Technical constraints: plain HTML/CSS/JS ES modules served by `server.js`, Node 22.13+ built-in `node:sqlite`, no npm dependencies. Calculation engine in `public/calc.js` with tests in `calc.test.js`. Hijri conversion in `public/hijri.js` (tabular Islamic calendar) with tests in `hijri.test.js`.
 
 ## Brand Commitments
 

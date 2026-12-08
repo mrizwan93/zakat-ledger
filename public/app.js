@@ -1,6 +1,7 @@
 import { allSummaries, staleEntries, contribution, goldPricePerGram,
   NISAB_GRAMS, ASSET_KINDS, MONEY_KINDS } from './calc.js';
 import { fetchFx, fetchMetalPerGram } from './rates.js';
+import { muharramFirstIso, hijriYearOf, addDaysIso, daysBetween } from './hijri.js';
 
 // ---------- helpers ----------
 const $ = s => document.querySelector(s);
@@ -26,11 +27,17 @@ function num(v, label, { allowNegative = false, field } = {}) {
 // ---------- state & persistence ----------
 const docs = {};                       // key -> { data, rev }
 const ui = { year: null, view: 'year', q: '', from: '', to: '', stub: null, focus: null, loadError: null };
-const years = () => Object.keys(docs).filter(k => k.startsWith('year:')).map(k => +k.slice(5)).sort((a, b) => a - b);
+// Year docs ordered by their window start (Hijri and Gregorian numbers aren't comparable).
+const yearStart = y => y.startDate ?? `${y.year}-01-01`;
+const yearDocsByStart = () => Object.keys(docs).filter(k => k.startsWith('year:'))
+  .map(k => docs[k].data).sort((a, b) => yearStart(a).localeCompare(yearStart(b)) || a.year - b.year);
+const years = () => yearDocsByStart().map(y => y.year);
+const prevYearOf = v => { const ys = years(), i = ys.indexOf(v); return i > 0 ? ys[i - 1] : undefined; };
+const nextYearOf = v => { const ys = years(), i = ys.indexOf(v); return i >= 0 && i < ys.length - 1 ? ys[i + 1] : undefined; };
+const yearLabelOf = v => { const y = docs[`year:${v}`]?.data; return y?.calendar === 'hijri' ? `${v} AH` : String(v); };
+const inYear = (y, iso) => !iso || (iso >= yearStart(y) && iso <= (y.endDate ?? `${y.year}-12-31`));
 const settings = () => docs.settings.data;
 const Y = () => docs[`year:${ui.year}`]?.data;
-const prevYearOf = v => years().filter(x => x < v).at(-1);
-const nextYearOf = v => years().find(x => x > v);
 const summaries = (override) => allSummaries(years().map(v => (override && v === override.year ? override : docs[`year:${v}`].data)));
 const memberName = (y, id) => y.members.find(m => m.id === id)?.name ?? '(removed)';
 
@@ -40,7 +47,7 @@ async function fetchDocs() {
   const list = await r.json();
   for (const k in docs) delete docs[k];
   for (const d of list) docs[d.key] = { data: d.data, rev: d.rev };
-  docs.settings ??= { data: { defaultBaseCurrency: 'GBP', currencies: ['GBP', 'INR'] }, rev: 0 };
+  docs.settings ??= { data: { defaultBaseCurrency: 'GBP', defaultCalendar: 'gregorian', currencies: ['GBP', 'INR'] }, rev: 0 };
 }
 
 // Views live in the URL hash (#year, #family, #past, #settings; #record opens a new payment).
@@ -112,7 +119,7 @@ function seqMap(y) {
   return m;
 }
 function backfillSeq(y) { const m = seqMap(y); for (const p of y.payments) p.seq = m.get(p.id); }
-const serial = (y, seq) => `${y.year}·${String(seq).padStart(3, '0')}`;
+const serial = (y, seq) => `${yearLabelOf(y.year)}·${String(seq).padStart(3, '0')}`;
 function ledger(y, s) {
   const m = seqMap(y);
   let bal = s.payable;
@@ -134,7 +141,7 @@ function health(y, s) {
   const nisabSet = Number(y.nisab.threshold) > 0;
   const nisabFuture = y.nisab.mode === 'market' && !!y.nisab.date && y.nisab.date > today();
   const unentered = s.rows.filter(r => ['empty', 'none'].includes(state(r.member.id)));
-  const outside = y.payments.filter(p => p.date && !p.date.startsWith(String(y.year)));
+  const outside = y.payments.filter(p => p.date && !inYear(y, p.date));
   return {
     total: assets.length, done: assets.filter(a => entered(a.e)).length, state, nisabSet, nisabFuture, outside,
     provisional: !nisabSet || nisabFuture || unentered.length > 0 || assets.some(a => !entered(a.e)) || Number.isNaN(s.carryIn),
@@ -420,7 +427,7 @@ function openBulk() {
   const active = y.members.filter(m => m.active);
   const rows = active.flatMap(m => ASSET_KINDS.flatMap(kind => y[kind].filter(e => e.memberId === m.id).map(e => ({ m, kind, e }))));
   showDrawer({
-    title: `Enter ${y.year} balances`, wide: true,
+    title: `Enter ${yearLabelOf(y.year)} balances`, wide: true,
     sub: `${h.done} of ${plural(h.total, 'account')} entered. Leave a row blank to skip it.`,
     body: rows.length ? `<form id="bulkForm" novalidate>
       ${formError}
@@ -492,7 +499,7 @@ function stubForm(y, s, row) {
   const e = p ?? { currency: B, date: today(), fxMode: 'market', method: last?.method ?? '' };
   const before = row ? row.before : s.remaining;
   return `<form id="stubForm" class="stub stub-form" data-id="${p?.id ?? ''}" data-before="${before}" novalidate>
-    <h3 class="stub-form-title">${p ? `Edit payment No. ${serial(y, row.seq)}` : `Record payment · ${y.year} pool`}</h3>
+    <h3 class="stub-form-title">${p ? `Edit payment No. ${serial(y, row.seq)}` : `Record payment · ${yearLabelOf(y.year)} pool`}</h3>
     ${formError}
     <div class="row2 amount-row">
       ${input('amount', 'Amount given', e.amount ?? '', 'type="number" step="0.01" min="0" inputmode="decimal" required')}
@@ -500,7 +507,7 @@ function stubForm(y, s, row) {
     </div>
     ${input('paidTo', 'Paid to', e.paidTo, 'list="payees" required autocomplete="off"')}
     ${input('date', 'Date', e.date, 'type="date" data-clears-fx required')}
-    <p class="field-note" data-date-warn hidden>This date isn’t in ${y.year}. It will still count toward the ${y.year} pool.</p>
+    <p class="field-note" data-date-warn hidden>This date isn’t in ${yearLabelOf(y.year)}. It will still count toward the ${yearLabelOf(y.year)} pool.</p>
     <div class="row2">
       ${input('recipientCategory', 'Category', e.recipientCategory, 'list="recipCats"')}
       ${input('method', 'Method', e.method, 'list="methods"')}
@@ -527,7 +534,7 @@ function stubPreview(f) {
   const given = rate == null ? null : amt * rate;
   f.querySelector('[data-given]').textContent = given == null ? 'Needs a rate' : money(given, B);
   f.querySelector('[data-after]').textContent = given == null ? '—' : money(before - given, B);
-  f.querySelector('[data-date-warn]').hidden = !f.date.value || f.date.value.startsWith(String(y.year));
+  f.querySelector('[data-date-warn]').hidden = !f.date.value || inYear(y, f.date.value);
 }
 
 // Fill the market rate as soon as a foreign currency or date is chosen, so "After" stays live.
@@ -571,7 +578,7 @@ async function submitStub(form) {
   render();
   settle(savedId, oldWidth);
   const s = summaries().get(ui.year);
-  toast(`${id ? 'Payment updated' : 'Payment recorded'}. ${s.remaining > 0.005 ? `${money(s.remaining, Y().baseCurrency)} left to give for ${ui.year}.` : `${ui.year} is fully given.`}`);
+  toast(`${id ? 'Payment updated' : 'Payment recorded'}. ${s.remaining > 0.005 ? `${money(s.remaining, Y().baseCurrency)} left to give for ${yearLabelOf(ui.year)}.` : `${yearLabelOf(ui.year)} is fully given.`}`);
 }
 
 // The saved stub drops into the stack and the meter moves from its old width, so the draw-down is seen.
@@ -592,28 +599,66 @@ function recordPayment() {
 }
 
 // ---------- new year ----------
+function nextYearSpec() {
+  const ds = yearDocsByStart();
+  const last = ds.at(-1);
+  const calendar = last?.calendar ?? settings().defaultCalendar ?? 'gregorian';
+  const lastSame = [...ds].reverse().find(d => d.calendar === calendar);
+  const year = lastSame ? lastSame.year + 1 : (calendar === 'hijri' ? hijriYearOf(today()) : new Date().getFullYear());
+  return { calendar, year };
+}
+
 function openNewYear() {
-  const ys = years(), next = ys.length ? ys.at(-1) + 1 : new Date().getFullYear();
+  const ys = years(), { calendar, year: next } = nextYearSpec();
   const prevBase = ys.length ? docs[`year:${ys.at(-1)}`].data.baseCurrency : settings().defaultBaseCurrency;
+  const startDefault = calendar === 'hijri' ? muharramFirstIso(next) : `${next}-01-01`;
   showModal({
     title: 'Start a new Zakat year',
     body: `<form id="newYearForm" novalidate>
       ${formError}
-      <div class="form-stack"><div class="row2">${input('year', 'Year', next, 'type="number" min="1900" max="2200" required')}
-        ${select('baseCurrency', 'Currency to report in', currencyOpts(prevBase), prevBase)}</div>
-      ${ys.length ? `<label class="check"><input type="checkbox" name="copy" checked> Copy family members and their accounts from ${ys.at(-1)}, with balances left blank</label>` : ''}
-      ${hint('The Nisab choice carries over from last year. Cash, debts and payments start empty.')}</div>
+      <div class="form-stack">
+        <div class="row2">${select('calendar', 'Year follows', [['gregorian', 'Gregorian year (Jan–Dec)'], ['hijri', 'Hijri year (from 1 Muharram)']], calendar)}
+          ${input('year', calendar === 'hijri' ? 'Hijri year' : 'Year', next, `type="number" min="${calendar === 'hijri' ? 1300 : 1900}" max="${calendar === 'hijri' ? 1650 : 2200}" required`)}</div>
+        <div class="row2">${input('startDate', 'Year starts', startDefault, `type="date" required ${lastSame ? '' : 'data-greg-auto'}`)}
+          ${select('baseCurrency', 'Currency to report in', currencyOpts(prevBase), prevBase)}</div>
+        ${ys.length ? `<label class="check"><input type="checkbox" name="copy" checked> Copy family members and their accounts from ${yearLabelOf(ys.at(-1))}, with balances left blank</label>` : ''}
+        ${hint(calendar === 'hijri'
+          ? '1 Muharram is prefilled — shift it a day or two if your local moon sighting differs. The Nisab choice carries over from last year; cash, debts and payments start empty.'
+          : 'The Nisab choice carries over from last year. Cash, debts and payments start empty.')}</div>
       <div class="pane-actions"><button type="button" class="btn" data-action="closeModal">Cancel</button>
-        <button class="btn primary" type="submit">Start ${next}</button></div>
+        <button class="btn primary" type="submit">Start ${calendar === 'hijri' ? next + ' AH' : next}</button></div>
     </form>`,
+  });
+  // Switching the calendar re-prefills year number and start date.
+  const form = $('#newYearForm');
+  form.elements.calendar.addEventListener('change', () => {
+    const cal = form.elements.calendar.value;
+    const lastSame = [...yearDocsByStart()].reverse().find(d => d.calendar === cal);
+    const year = lastSame ? lastSame.year + 1 : (cal === 'hijri' ? hijriYearOf(today()) : new Date().getFullYear());
+    form.elements.year.value = year;
+    form.elements.year.min = cal === 'hijri' ? 1300 : 1900;
+    form.elements.year.max = cal === 'hijri' ? 1650 : 2200;
+    form.elements.startDate.value = cal === 'hijri' ? muharramFirstIso(year) : `${year}-01-01`;
   });
 }
 
 async function createYear(form) {
   const f = Object.fromEntries(new FormData(form));
+  const calendar = f.calendar === 'hijri' ? 'hijri' : 'gregorian';
   const year = Number(f.year);
-  if (!Number.isInteger(year) || year < 1900 || year > 2200) throw fieldError('Enter a year between 1900 and 2200.', 'year');
+  const [lo, hi] = calendar === 'hijri' ? [1300, 1650] : [1900, 2200];
+  if (!Number.isInteger(year) || year < lo || year > hi) throw fieldError(`Enter a ${calendar === 'hijri' ? 'Hijri' : 'Gregorian'} year between ${lo} and ${hi}.`, 'year');
   if (docs[`year:${year}`]) throw fieldError(`${year} already exists.`, 'year');
+  let startDate, endDate;
+  if (calendar === 'hijri') {
+    const def = muharramFirstIso(year);
+    startDate = f.startDate || def;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate)) throw fieldError('Enter the date the year starts.', 'startDate');
+    // Keep the user's sighting adjustment (if any) applied to the year end too.
+    endDate = addDaysIso(muharramFirstIso(year + 1), daysBetween(def, startDate) - 1);
+  } else {
+    startDate = `${year}-01-01`; endDate = `${year}-12-31`;
+  }
   const prevYear = prevYearOf(year);
   const prev = prevYear && docs[`year:${prevYear}`].data;
   const base = f.baseCurrency;
@@ -621,7 +666,7 @@ async function createYear(form) {
     amount: 0, fxRate: null, baseAmount: 0, fxBase: base });
   const copy = f.copy === 'on' && prev;
   const y = {
-    year, baseCurrency: base,
+    year, calendar, startDate, endDate, baseCurrency: base,
     nisab: { standard: prev?.nisab.standard ?? 'gold', grams: prev?.nisab.grams ?? NISAB_GRAMS.gold[0], date: '', mode: 'market', threshold: 0, pricePerGram: null },
     openingCarryOver: null, carryInFx: null,
     members: copy ? structuredClone(prev.members) : [],
@@ -634,7 +679,7 @@ async function createYear(form) {
   if (!(await put(`year:${year}`, y))) throw new Error(`${year} was just created in another tab.`);
   closeModal();
   ui.year = year; ui.stub = null; go('year');
-  toast(`${year} started. Set its Nisab and enter balances to see what’s due.`);
+  toast(`${calendar === 'hijri' ? year + ' AH' : year} started. Set its Nisab and enter balances to see what’s due.`);
 }
 
 // ---------- settings ----------
@@ -646,7 +691,7 @@ async function saveYearSettings(form) {
   const saved = await updateYear(async y => {
     const baseChanged = f.baseCurrency !== y.baseCurrency;
     if (baseChanged && !(await askConfirm({
-      title: `Report ${y.year} in ${f.baseCurrency}?`,
+      title: `Report ${yearLabelOf(y.year)} in ${f.baseCurrency}?`,
       message: `Entries using market rates are re-priced for their dates. Entries with a rate you typed in are flagged so you can update them.`,
       confirmLabel: `Use ${f.baseCurrency}`, danger: false,
     }))) return false;
@@ -675,11 +720,11 @@ async function saveYearSettings(form) {
         y.openingCarryOver = { currency: f.currency, amount: amt, date: f.date, fxRate: rate, fxBase: y.baseCurrency, baseAmount: amt * rate };
       }
     } else if (prevBase !== y.baseCurrency) {
-      const rate = await resolveFx(prevBase, y.baseCurrency, `${y.year}-01-01`, f.fxMode, baseChanged ? '' : f.fxRate);
+      const rate = await resolveFx(prevBase, y.baseCurrency, yearStart(y), f.fxMode, baseChanged ? '' : f.fxRate);
       y.carryInFx = { from: prevBase, to: y.baseCurrency, fxRate: rate };
     }
   });
-  if (saved !== false) toast(`${ui.year} settings saved.`);
+  if (saved !== false) toast(`${yearLabelOf(ui.year)} settings saved.`);
 }
 
 async function rerate(y) {
@@ -700,6 +745,7 @@ async function saveGlobalSettings(form) {
   await updateSettings(s => {
     if (code && !s.currencies.includes(code)) s.currencies.push(code);
     s.defaultBaseCurrency = f.defaultBaseCurrency;
+    s.defaultCalendar = f.defaultCalendar === 'hijri' ? 'hijri' : 'gregorian';
   });
   toast('Currencies saved.');
 }
@@ -726,7 +772,7 @@ function shell(y, s, sums) {
       <div class="top-right">
         <button class="toplink" aria-label="Settings" data-action="view" data-view="settings"${cur('settings')}>${ICONS.gear}<span>Settings</span></button>
         <label class="year-pick"><span class="sr-only">Zakat year</span>
-          <select id="yearSel">${years().map(v => `<option value="${v}" ${v === ui.year ? 'selected' : ''}>${v}</option>`).join('')}<option value="new">Start a new year…</option></select></label>
+          <select id="yearSel">${years().map(v => { const d = docs[`year:${v}`].data; return `<option value="${v}" ${v === ui.year ? 'selected' : ''}>${yearLabelOf(v)}${d.calendar === 'hijri' ? ` (from ${fdate(d.startDate)})` : ''}</option>`; }).join('')}<option value="new">Start a new year…</option></select></label>
         <button class="btn top-cta" data-action="recordPayment" aria-keyshortcuts="P">Record payment <kbd aria-hidden="true">P</kbd></button>
       </div>
     </div></header>
@@ -744,7 +790,7 @@ function attention(y, s, h) {
   const stale = staleEntries(y);
   if (stale.length) items.push([`${plural(stale.length, 'entry', 'entries')} priced for another currency`, `Edit them, or save Settings to re-price everything in ${esc(y.baseCurrency)}.`, go('settings', 'Open settings')]);
   if (Number.isNaN(s.carryIn)) items.push(['Conversion rate needed', `${prevYearOf(y.year)} was in a different currency. Set the rate to bring its balance in.`, go('settings', 'Set rate')]);
-  if (h.outside.length) items.push([`${plural(h.outside.length, 'payment')} dated outside ${y.year}`, `They still count toward the ${y.year} pool. Check the dates if that’s not intended.`, '']);
+  if (h.outside.length) items.push([`${plural(h.outside.length, 'payment')} dated outside ${yearLabelOf(y.year)}`, `They still count toward the ${yearLabelOf(y.year)} pool. Check the dates if that’s not intended.`, '']);
   if (!items.length) return '';
   return `<section class="attention" aria-labelledby="attTitle"><h2 id="attTitle">Needs attention</h2><ul>
     ${items.map(([t, d, a]) => `<li>${ICONS.alert}<div><p class="att-t">${t}</p><p class="att-d">${d}</p></div>${a}</li>`).join('')}</ul></section>`;
@@ -756,7 +802,7 @@ function summary(y, s, h) {
   const prov = h.provisional ? '<span class="tag pencil">Provisional</span>' : '';
   const hasCarry = !!prev || !!y.openingCarryOver;
   const terms = [`<a href="#members" class="term" data-action="toMembers"><b>${money(s.currentDue, B)}</b> this year</a>`];
-  if (hasCarry) terms.push(prev ? `<button class="term" data-action="goYear" data-year="${prev}"><b>${money(s.carryIn, B)}</b> ${s.carryIn < 0 ? 'credit from' : 'carried from'} ${prev}</button>` : `<span class="term"><b>${money(s.carryIn, B)}</b> carried in</span>`);
+  if (hasCarry) terms.push(prev ? `<button class="term" data-action="goYear" data-year="${prev}"><b>${money(s.carryIn, B)}</b> ${s.carryIn < 0 ? 'credit from' : 'carried from'} ${yearLabelOf(prev)}</button>` : `<span class="term"><b>${money(s.carryIn, B)}</b> carried in</span>`);
   const sum = `${terms.join(' <span class="op">+</span> ')} <span class="op">−</span> <span class="term"><b>${money(s.paid, B)}</b> given</span>`;
   let figure, note = '';
   if (s.status === 'unknown') { figure = `<span class="fig">—</span> <span class="fig-l">left to give</span>`; note = 'Needs a conversion rate from last year’s currency.'; }
@@ -764,12 +810,12 @@ function summary(y, s, h) {
   else figure = `<span class="fig">${money(Math.max(0, s.remaining), B)}</span> <span class="fig-l">left to give</span>`;
   const nisabTxt = h.nisabSet ? `${n.standard === 'gold' ? 'Gold' : 'Silver'} Nisab ${n.grams} g = ${money(n.threshold, B)}${n.date ? ` (valued ${fdate(n.date)})` : ''}` : 'Nisab not set';
   return `<section class="summary" aria-labelledby="leftTitle">
-    <p class="yearline">Zakat year ${y.year} · ${esc(B)} · <button class="link ${h.nisabSet ? '' : 'warn-link'}" data-action="view" data-view="settings">${nisabTxt}</button></p>
+    <p class="yearline">Zakat year ${yearLabelOf(y.year)}${y.calendar === 'hijri' ? ` · ${fdate(y.startDate)} – ${fdate(y.endDate)}` : ''} · ${esc(B)} · <button class="link ${h.nisabSet ? '' : 'warn-link'}" data-action="view" data-view="settings">${nisabTxt}</button></p>
     <h1 id="leftTitle" class="left">${figure} ${prov}</h1>
     ${note ? `<p class="left-note">${note}</p>` : ''}
     <p class="sumline">${sum}</p>
     <div class="meter-wrap">
-      <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct.toFixed(0)}" aria-label="Share of ${y.year} Zakat given"><span style="width:${pct.toFixed(1)}%"></span></div>
+      <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct.toFixed(0)}" aria-label="Share of ${yearLabelOf(y.year)} Zakat given"><span style="width:${pct.toFixed(1)}%"></span></div>
       <p class="meter-meta"><b>${pct.toFixed(0)}%</b> given · ${money(s.paid, B)} of ${money(s.payable, B)}</p>
     </div>
     ${s.status === 'settled' && y.payments.length ? settledNote(y) : ''}
@@ -779,13 +825,13 @@ function summary(y, s, h) {
 function settledNote(y) {
   const recips = new Set(y.payments.map(p => p.paidTo.toLowerCase())).size;
   const last = [...y.payments].sort(byDate).at(-1);
-  return `<div class="settled"><p><b>${y.year} is fully given.</b> ${plural(y.payments.length, 'payment')} to ${plural(recips, 'recipient')}, the last on ${fdate(last.date)}.</p>
+  return `<div class="settled"><p><b>${yearLabelOf(y.year)} is fully given.</b> ${plural(y.payments.length, 'payment')} to ${plural(recips, 'recipient')}, the last on ${fdate(last.date)}.</p>
     <button class="btn sm" data-action="print">${ICONS.print}Print summary</button></div>`;
 }
 
 function membersTable(y, s, h) {
   const B = y.baseCurrency;
-  if (!s.rows.length) return `<div class="empty"><p>No one is included in ${y.year} yet.</p><button class="btn primary" data-action="addMember">Add family member</button></div>`;
+  if (!s.rows.length) return `<div class="empty"><p>No one is included in ${yearLabelOf(y.year)} yet.</p><button class="btn primary" data-action="addMember">Add family member</button></div>`;
   const status = r => {
     const st = h.state(r.member.id);
     if (st === 'empty' || st === 'none') return ['<span class="tag pencil">Balances not entered</span>', '<span class="pencil">—</span>'];
@@ -795,7 +841,7 @@ function membersTable(y, s, h) {
     return [`${r.eligible ? 'Above Nisab' : '<span class="muted">Below Nisab</span>'}${note}`, r.eligible ? money(r.due, B) : `<span class="muted">${money(0, B)}</span>`];
   };
   const prev = prevYearOf(y.year);
-  return `<table class="table members"><caption class="sr-only">Zakat per family member, ${y.year}</caption>
+  return `<table class="table members"><caption class="sr-only">Zakat per family member, ${yearLabelOf(y.year)}</caption>
     <thead><tr><th scope="col">Member</th><th scope="col" class="num">Assets</th><th scope="col" class="num">Debts</th><th scope="col" class="num">Net wealth</th><th scope="col">Nisab</th><th scope="col" class="num">Zakat</th></tr></thead><tbody>
     ${s.rows.map(r => { const [st, due] = status(r); return `<tr>
       <th scope="row"><button class="link strong" data-action="goMember" data-id="${r.member.id}">${esc(r.member.name)}</button>${r.member.relationship ? `<small class="muted">${esc(r.member.relationship)}</small>` : ''}</th>
@@ -804,7 +850,7 @@ function membersTable(y, s, h) {
     </tbody><tfoot>
       <tr><th scope="row" colspan="5">Due this year</th><td class="num">${money(s.currentDue, B)}</td></tr>
       ${prev || y.openingCarryOver ? `<tr><th scope="row" colspan="5">${s.carryIn < 0 ? 'Credit' : 'Carried'} from ${prev ?? 'before tracking'}</th><td class="num">${money(s.carryIn, B)}</td></tr>` : ''}
-      <tr class="total"><th scope="row" colspan="5">To give in ${y.year}</th><td class="num">${money(s.payable, B)}</td></tr>
+      <tr class="total"><th scope="row" colspan="5">To give in ${yearLabelOf(y.year)}</th><td class="num">${money(s.payable, B)}</td></tr>
     </tfoot></table>`;
 }
 
@@ -815,7 +861,7 @@ function stubItem(y, row) {
   const flags = [];
   if (p.currency !== B) flags.push(`<p class="stub-native">${money(p.amount, p.currency)} at 1 ${esc(p.currency)} = ${fmtRate(p.fxRate)} ${esc(B)}</p>`);
   if (p.fxBase && p.fxBase !== B) flags.push(`<p class="stub-flag">Priced for ${esc(p.fxBase)}. Edit to re-price.</p>`);
-  if (p.date && !p.date.startsWith(String(y.year))) flags.push(`<p class="stub-flag">Dated outside ${y.year}</p>`);
+  if (p.date && !inYear(y, p.date)) flags.push(`<p class="stub-flag">Dated outside ${yearLabelOf(y.year)}</p>`);
   const no = serial(y, seq);
   return `<li class="stub" id="p-${p.id}">
     <div class="stub-main">
@@ -885,7 +931,7 @@ function updateStubs() {
 
 function yearView(y, s) {
   const h = health(y, s);
-  return `<div class="print-only print-head"><h1>Zakat summary, ${y.year}</h1><p>Printed ${fdate(today())}</p></div>
+  return `<div class="print-only print-head"><h1>Zakat summary, ${yearLabelOf(y.year)}</h1><p>Printed ${fdate(today())}</p></div>
     <div class="year-grid">
       <div class="year-main">
         ${summary(y, s, h)}
@@ -919,8 +965,8 @@ function itemRow(y, kind, e, memberId) {
 
 function familyView(y, s) {
   const h = health(y, s), B = y.baseCurrency;
-  const head = `<div class="page-head"><div><h1>Family &amp; wealth</h1><p class="muted">Each person’s accounts and debts for ${y.year}. Nisab is checked for each person on their own.</p></div>
-    <div class="page-actions">${h.total ? `<button class="btn primary" data-action="bulk">Enter ${y.year} balances <span class="btn-sub">${h.done} of ${h.total} entered</span></button>` : ''}
+  const head = `<div class="page-head"><div><h1>Family &amp; wealth</h1><p class="muted">Each person’s accounts and debts for ${yearLabelOf(y.year)}. Nisab is checked for each person on their own.</p></div>
+    <div class="page-actions">${h.total ? `<button class="btn primary" data-action="bulk">Enter ${yearLabelOf(y.year)} balances <span class="btn-sub">${h.done} of ${h.total} entered</span></button>` : ''}
       <button class="btn" data-action="addMember">${ICONS.plus}Add family member</button></div></div>`;
   if (!y.members.length) return `${head}<div class="empty"><p>No family members yet. Add each person whose wealth you track.</p><button class="btn primary" data-action="addMember">Add family member</button></div>`;
   return `${head}${y.members.map(m => {
@@ -960,16 +1006,16 @@ function pastView(y, s, sums) {
     const d = docs[`year:${v}`].data, x = sums.get(v), B = d.baseCurrency, next = nextYearOf(v);
     const end = x.status === 'settled' ? '<span class="tag ok">All given</span>'
       : x.status === 'unknown' ? '<span class="tag pencil">Needs conversion rate</span>'
-      : x.status === 'overpaid' ? `${money(-x.remaining, B)} credit ${next ? `carried to ${next}` : 'to carry forward'}`
-      : next ? `${money(x.remaining, B)} carried to ${next}` : `${money(x.remaining, B)} left to give`;
+      : x.status === 'overpaid' ? `${money(-x.remaining, B)} credit ${next ? `carried to ${yearLabelOf(next)}` : 'to carry forward'}`
+      : next ? `${money(x.remaining, B)} carried to ${yearLabelOf(next)}` : `${money(x.remaining, B)} left to give`;
     return `<tr${v === ui.year ? ' class="current"' : ''}>
-      <th scope="row"><button class="link strong" data-action="goYear" data-year="${v}">${v}</button></th>
+      <th scope="row"><button class="link strong" data-action="goYear" data-year="${v}">${yearLabelOf(v)}</button></th>
       <td>${d.nisab.threshold ? `${d.nisab.standard === 'gold' ? 'Gold' : 'Silver'} ${d.nisab.grams} g<small class="muted">${money(d.nisab.threshold, B)}</small>` : '<span class="tag pencil">Not set</span>'}</td>
       <td class="num">${money(x.currentDue, B)}</td><td class="num">${money(x.carryIn, B)}</td><td class="num">${money(x.paid, B)}</td>
       <td class="num">${plural(d.payments.length, 'payment')}</td><td class="end">${end}</td></tr>`;
   }).join('');
   return `<div class="page-head"><div><h1>Past years</h1><p class="muted">What was due, given and carried each year. Anything not given carries into the next year.</p></div>
-      <div class="page-actions"><button class="btn primary" data-action="newYear">${ICONS.plus}Start ${years().at(-1) + 1}</button></div></div>
+      <div class="page-actions"><button class="btn primary" data-action="newYear">${ICONS.plus}Start ${(() => { const s = nextYearSpec(); return s.calendar === 'hijri' ? s.year + ' AH' : s.year; })()}</button></div></div>
     <div class="panel"><table class="table past"><thead><tr><th scope="col">Year</th><th scope="col">Nisab</th><th scope="col" class="num">Due that year</th><th scope="col" class="num">Carried in</th><th scope="col" class="num">Given</th><th scope="col" class="num">Payments</th><th scope="col">End of year</th></tr></thead>
     <tbody>${rows}</tbody></table></div>`;
 }
@@ -978,12 +1024,12 @@ function pastView(y, s, sums) {
 function settingsView(y) {
   const n = y.nisab, prevYear = prevYearOf(y.year), B = y.baseCurrency;
   const prevBase = prevYear && docs[`year:${prevYear}`].data.baseCurrency;
-  const oc = y.openingCarryOver ?? { currency: B, date: `${y.year}-01-01`, fxMode: 'market' };
+  const oc = y.openingCarryOver ?? { currency: B, date: yearStart(y), fxMode: 'market' };
   const cin = y.carryInFx?.from === prevBase && y.carryInFx?.to === B ? y.carryInFx : { fxMode: 'market' };
   const s = settings();
   return `<div class="page-head"><div><h1>Settings</h1><p class="muted">Nisab, currencies and your data.</p></div></div>
   <form id="yearSettingsForm" class="panel form-panel" novalidate>
-    <h2>${y.year}: Nisab and currency</h2>
+    <h2>${yearLabelOf(y.year)}: Nisab and currency</h2>
     ${formError}
     <div class="grid3">
       ${select('baseCurrency', 'Currency to report in', currencyOpts(B), B)}
@@ -1007,15 +1053,16 @@ function settingsView(y) {
           ${input('date', 'Date', oc.date, 'type="date" data-clears-fx')}
         </div>${fxBlock(B, oc)}`
       : prevBase !== B
-        ? `<h3>Bringing in ${prevYear}’s balance</h3>${hint(`${prevYear} was reported in ${esc(prevBase)}. Its end-of-year balance is converted into ${esc(B)}.`)}${fxBlock(B, cin, prevBase)}`
-        : hint(`What’s left from ${prevYear} carries in automatically.`)}
-    <div class="pane-actions"><button class="btn primary" type="submit">Save ${y.year} settings</button></div>
+        ? `<h3>Bringing in ${yearLabelOf(prevYear)}’s balance</h3>${hint(`${yearLabelOf(prevYear)} was reported in ${esc(prevBase)}. Its end-of-year balance is converted into ${esc(B)}.`)}${fxBlock(B, cin, prevBase)}`
+        : hint(`What’s left from ${yearLabelOf(prevYear)} carries in automatically.`)}
+    <div class="pane-actions"><button class="btn primary" type="submit">Save ${yearLabelOf(y.year)} settings</button></div>
   </form>
 
   <form id="globalSettingsForm" class="panel form-panel" novalidate>
-    <h2>Currencies</h2>
+    <h2>Currencies and years</h2>
     ${formError}
-    <div class="grid3">${select('defaultBaseCurrency', 'Default for new years', s.currencies, s.defaultBaseCurrency)}
+    <div class="grid3">${select('defaultBaseCurrency', 'Default currency for new years', s.currencies, s.defaultBaseCurrency)}
+      ${select('defaultCalendar', 'New years follow', [['gregorian', 'Gregorian years (Jan–Dec)'], ['hijri', 'Hijri years (from 1 Muharram)']], s.defaultCalendar ?? 'gregorian')}
       ${input('addCurrency', 'Add a currency (3-letter code)', '', 'maxlength="3" placeholder="USD, AED, SAR…" autocomplete="off"')}</div>
     <ul class="chips" aria-label="Currencies you use">${s.currencies.map(c => `<li class="chip">${esc(c)} <button type="button" class="chip-x" data-action="removeCurrency" data-code="${esc(c)}" aria-label="Remove ${esc(c)}">${X}</button></li>`).join('')}</ul>
     <div class="pane-actions"><button class="btn primary" type="submit">Save currencies</button></div>
@@ -1025,9 +1072,9 @@ function settingsView(y) {
     <h2>Your data</h2>
     <p class="muted">Everything is stored in <code>zakat.db</code> on this computer. Copy that file to back it up.</p>
     <div class="row-actions"><button class="btn" data-action="backup">Download backup (JSON)</button>
-      <button class="btn" data-action="exportCsv">Export ${y.year} as CSV</button>
+      <button class="btn" data-action="exportCsv">Export ${yearLabelOf(y.year)} as CSV</button>
       <span class="spacer"></span>
-      <button class="btn danger-text" data-action="deleteYear">Delete ${y.year}…</button></div>
+      <button class="btn danger-text" data-action="deleteYear">Delete ${yearLabelOf(y.year)}…</button></div>
   </section>`;
 }
 
@@ -1077,7 +1124,7 @@ const loadErrorView = e => `<main class="center-state" id="main" tabindex="-1">
 function render() {
   if (ui.loadError) { $('#app').innerHTML = loadErrorView(ui.loadError); return; }
   const y = Y(), sums = y ? summaries() : null;
-  document.title = y ? `${TITLES[ui.view]} · Zakat Ledger ${y.year}` : 'Zakat Ledger';
+  document.title = y ? `${TITLES[ui.view]} · Zakat Ledger ${yearLabelOf(y.year)}` : 'Zakat Ledger';
   $('#app').innerHTML = y ? shell(y, sums.get(ui.year), sums) : onboarding();
   fillDatalists();
   document.querySelectorAll('#app form').forEach(syncForm);
@@ -1211,9 +1258,9 @@ const ACTIONS = {
   },
   deleteYear: async () => {
     if (!(await askConfirm({
-      title: `Delete ${ui.year}?`,
-      message: `This permanently deletes every ${ui.year} account, debt, payment and setting. It can’t be undone. Later years’ carried amounts will recalculate.`,
-      confirmLabel: `Delete ${ui.year}`, requireText: String(ui.year),
+      title: `Delete ${yearLabelOf(ui.year)}?`,
+      message: `This permanently deletes every ${yearLabelOf(ui.year)} account, debt, payment and setting. It can’t be undone. Later years’ carried amounts will recalculate.`,
+      confirmLabel: `Delete ${yearLabelOf(ui.year)}`, requireText: String(ui.year),
     }))) return;
     const r = await fetch(`/api/docs/year:${ui.year}`, { method: 'DELETE' });
     if (!r.ok) throw new Error('Delete failed.');
